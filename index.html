@@ -26,6 +26,29 @@
   <!-- Floating toast notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- Playful 3-bottle reminder modal -->
+  <div id="tipsy-modal" class="tipsy-modal" role="dialog" aria-modal="true" aria-labelledby="tipsy-title" aria-hidden="true">
+    <div class="tipsy-backdrop" id="tipsy-backdrop"></div>
+    <div class="tipsy-card">
+      <span class="tipsy-tag">🥂 Avviso Bollicine</span>
+      <div class="tipsy-emoji" aria-hidden="true">🍾😅</div>
+      <h2 id="tipsy-title" class="tipsy-title">Ehi Lucia, piano con lo spumante!</h2>
+      <p class="tipsy-text">
+        Siamo già a <strong>3 bottiglie</strong> stappate! Va bene un anno pazzerello,
+        ma non bere troppo… altrimenti il 1° gennaio ti svegli direttamente nel <strong>2028</strong>! 😂
+      </p>
+      <div class="tipsy-actions">
+        <button id="tipsy-water-btn" class="btn-primary btn-compact" type="button">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span class="btn-label">Promesso, passo all’acqua 💧</span>
+        </button>
+        <button id="tipsy-more-btn" class="tipsy-link-btn" type="button">
+          Dai, solo un’altra… è Capodanno! 😜
+        </button>
+      </div>
+    </div>
+  </div>
+
   <header class="top-bar">
     <div class="top-pill">
       <span class="pill-dot" aria-hidden="true"></span>
