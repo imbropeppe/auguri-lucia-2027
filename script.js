@@ -645,19 +645,58 @@
   const stappaLabel = document.getElementById('stappa-label');
   const cheersCounter = document.getElementById('cheers-counter');
   const toastEl = document.getElementById('toast');
+  const tipsyModal = document.getElementById('tipsy-modal');
+  const tipsyBackdrop = document.getElementById('tipsy-backdrop');
+  const tipsyWaterBtn = document.getElementById('tipsy-water-btn');
+  const tipsyMoreBtn = document.getElementById('tipsy-more-btn');
 
   let cheersCount = 0;
   let isAnimating = false;
   let fizzInterval = null;
   let toastTimeout = null;
+  let tipsyShown = false;
 
   const CHEERS_MESSAGES = [
     'POP! 🍾 Cin cin Lucia, buon 2027 pazzerello! ✨',
     'Bollicine rosa e lilla tutte per te! 🥂',
-    'Un altro tappo che vola verso il 2027! 🌸',
-    'Brindisi dopo brindisi: che anno incredibile ti aspetta! 💜',
-    'Pioggia di spumante e scintille per Lucia! 🎉'
+    'Tre bottiglie! Piano con lo spumante, Lucia! 😅🍾',
+    'Quarta bottiglia?! Qui scatta il controllo bollicine! 😂🥂',
+    'Cinque bottiglie! Il 2027 parte decisamente forte! 🌸💜',
+    'Ok Lucia, chiamiamo un taxi per il 2027! 🚕✨'
   ];
+
+  function openTipsyModal() {
+    if (!tipsyModal) return;
+    tipsyModal.classList.add('is-open');
+    tipsyModal.setAttribute('aria-hidden', 'false');
+    if (tipsyWaterBtn) tipsyWaterBtn.focus();
+  }
+
+  function closeTipsyModal(toastMessage) {
+    if (!tipsyModal) return;
+    tipsyModal.classList.remove('is-open');
+    tipsyModal.setAttribute('aria-hidden', 'true');
+    if (toastMessage) showToast(toastMessage);
+  }
+
+  if (tipsyWaterBtn) {
+    tipsyWaterBtn.addEventListener('click', () => {
+      closeTipsyModal('Brava Lucia! Idratazione approvata 💧✨');
+    });
+  }
+  if (tipsyMoreBtn) {
+    tipsyMoreBtn.addEventListener('click', () => {
+      closeTipsyModal('Va bene, ma l’ultima davvero eh! 😜🥂');
+    });
+  }
+  if (tipsyBackdrop) {
+    tipsyBackdrop.addEventListener('click', () => closeTipsyModal());
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && tipsyModal && tipsyModal.classList.contains('is-open')) {
+      closeTipsyModal();
+    }
+  });
 
   function showToast(message) {
     toastEl.textContent = message;
@@ -753,11 +792,21 @@
         }
 
         cheersCount += 1;
-        showToast(CHEERS_MESSAGES[(cheersCount - 1) % CHEERS_MESSAGES.length]);
-        cheersCounter.textContent =
-          cheersCount === 1
-            ? '1 bottiglia stappata per il 2027 di Lucia 🥂'
-            : `${cheersCount} bottiglie stappate per il 2027 di Lucia 🥂`;
+        const msgIndex = Math.min(cheersCount - 1, CHEERS_MESSAGES.length - 1);
+        showToast(CHEERS_MESSAGES[msgIndex]);
+
+        if (cheersCount === 1) {
+          cheersCounter.textContent = '1 bottiglia stappata per il 2027 di Lucia 🥂';
+        } else if (cheersCount >= 3) {
+          cheersCounter.textContent = `${cheersCount} bottiglie stappate… ehi Lucia, piano con lo spumante! 😉🥂`;
+        } else {
+          cheersCounter.textContent = `${cheersCount} bottiglie stappate per il 2027 di Lucia 🥂`;
+        }
+
+        if (cheersCount === 3 && !tipsyShown) {
+          tipsyShown = true;
+          setTimeout(openTipsyModal, 780);
+        }
 
         stappaLabel.textContent = '🥂 Stappa un’altra bottiglia';
         stappaBtn.disabled = false;
