@@ -528,6 +528,123 @@ body {
   font-weight: 500;
 }
 
+/* =========================================================
+   PLAYFUL 3-BOTTLE MODAL
+   ========================================================= */
+.tipsy-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.tipsy-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tipsy-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(63, 42, 77, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tipsy-card {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  padding: 34px 28px 28px;
+  border-radius: 30px;
+  background: linear-gradient(155deg, rgba(255, 252, 254, 0.96) 0%, rgba(251, 236, 245, 0.95) 55%, rgba(239, 230, 251, 0.95) 100%);
+  border: 1.5px solid rgba(196, 165, 224, 0.5);
+  box-shadow: 0 28px 65px -20px rgba(88, 56, 118, 0.36);
+  text-align: center;
+  transform: translateY(20px) scale(0.94);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tipsy-modal.is-open .tipsy-card {
+  transform: translateY(0) scale(1);
+}
+
+.tipsy-tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--violet-deep);
+  background: linear-gradient(135deg, rgba(230, 168, 197, 0.28), rgba(191, 166, 224, 0.34));
+  border: 1px solid rgba(186, 154, 212, 0.38);
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 14px;
+}
+
+.tipsy-emoji {
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.tipsy-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--ink-primary);
+  margin-bottom: 12px;
+}
+
+.tipsy-text {
+  font-size: 0.98rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  margin-bottom: 24px;
+}
+
+.tipsy-text strong {
+  color: var(--rose-deep);
+}
+
+.tipsy-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-primary.btn-compact {
+  padding: 13px 26px;
+  font-size: 0.95rem;
+}
+
+.tipsy-link-btn {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.tipsy-link-btn:hover {
+  color: var(--violet-deep);
+  background: rgba(191, 166, 224, 0.16);
+}
+
 @media (max-width: 540px) {
   .top-bar {
     padding: 14px 16px 0;
