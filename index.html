@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
-<body>
+<body class="is-gate-locked">
   <!-- Soft pastel aurora backdrop -->
   <div class="aurora-bg" aria-hidden="true">
     <div class="orb orb-rose"></div>
@@ -25,6 +25,52 @@
 
   <!-- Floating toast notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Midnight 2027 Countdown Lock Overlay -->
+  <section id="midnight-gate" class="midnight-gate" aria-label="Conto alla rovescia per lo sblocco del 2027">
+    <div class="gate-watermark" aria-hidden="true">2027</div>
+    <div class="gate-card">
+      <span class="gate-tag">✦ Quasi 2027 ✦</span>
+      <div class="gate-emoji" aria-hidden="true">🍾⏳</div>
+      <h1 class="gate-title">
+        <span>Aspetta mezzanotte,</span>
+        <span class="title-accent"><em>Lucia!</em></span>
+      </h1>
+      <p class="gate-subtitle">
+        Lo spumante è già in fresco… si potrà stappare solo allo scoccare del <strong>2027</strong>!
+      </p>
+
+      <div class="gate-countdown" aria-live="off" aria-label="Tempo rimanente al 2027">
+        <div class="gate-unit" id="gate-days-wrap" style="display:none">
+          <span class="gate-value" id="gate-days">00</span>
+          <span class="gate-label">Giorni</span>
+        </div>
+        <span class="gate-sep" id="gate-days-sep" style="display:none" aria-hidden="true">:</span>
+
+        <div class="gate-unit">
+          <span class="gate-value" id="gate-hours">00</span>
+          <span class="gate-label">Ore</span>
+        </div>
+        <span class="gate-sep" aria-hidden="true">:</span>
+
+        <div class="gate-unit">
+          <span class="gate-value" id="gate-minutes">00</span>
+          <span class="gate-label">Minuti</span>
+        </div>
+        <span class="gate-sep" aria-hidden="true">:</span>
+
+        <div class="gate-unit">
+          <span class="gate-value" id="gate-seconds">00</span>
+          <span class="gate-label">Secondi</span>
+        </div>
+      </div>
+
+      <div class="gate-lock-pill">
+        <span aria-hidden="true">🔒</span>
+        <span>Sblocco automatico alle <strong>00:00</strong> del 1° gennaio 2027</span>
+      </div>
+    </div>
+  </section>
 
   <!-- Playful 3-bottle reminder modal -->
   <div id="tipsy-modal" class="tipsy-modal" role="dialog" aria-modal="true" aria-labelledby="tipsy-title" aria-hidden="true">
@@ -299,6 +345,6 @@
     </section>
   </main>
 
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

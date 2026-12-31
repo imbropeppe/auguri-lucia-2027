@@ -587,6 +587,7 @@
   let fizzInterval = null;
   let toastTimeout = null;
   let waterMode = false;
+  let isGateLocked = true;
 
   const CHEERS_MESSAGES = [
     'POP! 🍾 Cin cin Lucia! Dai, stappane almeno un’altra! 🥂',
@@ -737,7 +738,7 @@
   }
 
   function triggerSpumantePop() {
-    if (isAnimating || waterMode) return;
+    if (isAnimating || waterMode || isGateLocked) return;
     isAnimating = true;
     stappaBtn.disabled = true;
     clearInterval(fizzInterval);
@@ -848,32 +849,103 @@
   bottleTrigger.addEventListener('click', triggerSpumantePop);
 
   /* =========================================================
-     4. SUBTLE LIVE MINI-COUNTDOWN IN TOP PILL
+     4. MIDNIGHT 2027 COUNTDOWN GATE & TOP PILL
      ========================================================= */
   const miniCountdownEl = document.getElementById('mini-countdown');
+  const midnightGateEl = document.getElementById('midnight-gate');
+  const gateDaysWrap = document.getElementById('gate-days-wrap');
+  const gateDaysSep = document.getElementById('gate-days-sep');
+  const gateDaysEl = document.getElementById('gate-days');
+  const gateHoursEl = document.getElementById('gate-hours');
+  const gateMinutesEl = document.getElementById('gate-minutes');
+  const gateSecondsEl = document.getElementById('gate-seconds');
+
+  // Locked through 23:59:59 on Dec 31, 2026; unlocks right at 00:00:00 on Jan 1, 2027
   const targetDate = new Date(2027, 0, 1, 0, 0, 0);
+  const previewBypass =
+    typeof window !== 'undefined' &&
+    window.location &&
+    typeof window.location.search === 'string' &&
+    /(?:^\?|&)preview=2027(?:&|$)/.test(window.location.search);
+
+  let unlockedOnce = false;
 
   function pad(n) {
     return String(n).padStart(2, '0');
   }
 
-  function updateMiniCountdown() {
-    const diff = targetDate.getTime() - Date.now();
-    if (diff <= 0) {
-      miniCountdownEl.textContent = 'È arrivato il 2027 ✦';
-      return;
+  function unlockFor2027(celebrateTransition) {
+    isGateLocked = false;
+    if (document.body) {
+      document.body.classList.remove('is-gate-locked');
     }
-    const s = Math.floor(diff / 1000);
-    const d = Math.floor(s / 86400);
-    const h = Math.floor((s % 86400) / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    miniCountdownEl.textContent =
-      d > 0
-        ? `2027 tra ${d}g ${pad(h)}:${pad(m)}:${pad(sec)}`
-        : `2027 tra ${pad(h)}:${pad(m)}:${pad(sec)}`;
+    if (midnightGateEl) {
+      midnightGateEl.classList.add('is-unlocked');
+      midnightGateEl.setAttribute('aria-hidden', 'true');
+    }
+    if (miniCountdownEl) {
+      miniCountdownEl.textContent = previewBypass ? 'Anteprima 2027 ✦' : 'Buon 2027 ✦';
+    }
+    if (!waterMode) {
+      stappaBtn.disabled = false;
+      bottleTrigger.disabled = false;
+    }
+
+    if (celebrateTransition && !prefersReducedMotion) {
+      spawnSkyBurst(width * 0.3, height * 0.28, 52);
+      setTimeout(() => spawnSkyBurst(width * 0.7, height * 0.26, 52), 220);
+      setTimeout(() => spawnSkyBurst(width * 0.5, height * 0.22, 60), 440);
+      showToast('🎆 È il 2027! Ora puoi stappare, Lucia! 🍾✨');
+    }
   }
 
-  updateMiniCountdown();
-  setInterval(updateMiniCountdown, 1000);
+  function syncMidnightGate() {
+    const diff = targetDate.getTime() - Date.now();
+
+    if (previewBypass || diff <= 0) {
+      const wasLocked = !unlockedOnce && diff <= 0 && !previewBypass && document.body && document.body.classList.contains('is-gate-locked');
+      if (!unlockedOnce) {
+        unlockedOnce = true;
+        // Only celebrate transition if the user actually watched it tick down to 00:00
+        unlockFor2027(wasLocked && hasTickedWhileLocked);
+      }
+      return;
+    }
+
+    hasTickedWhileLocked = true;
+    isGateLocked = true;
+    if (document.body) {
+      document.body.classList.add('is-gate-locked');
+    }
+    stappaBtn.disabled = true;
+    bottleTrigger.disabled = true;
+
+    const totalSec = Math.ceil(diff / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const sec = totalSec % 60;
+
+    if (gateDaysWrap && gateDaysSep) {
+      const showDays = d > 0;
+      gateDaysWrap.style.display = showDays ? '' : 'none';
+      gateDaysSep.style.display = showDays ? '' : 'none';
+    }
+    if (gateDaysEl) gateDaysEl.textContent = pad(d);
+    if (gateHoursEl) gateHoursEl.textContent = pad(h);
+    if (gateMinutesEl) gateMinutesEl.textContent = pad(m);
+    if (gateSecondsEl) gateSecondsEl.textContent = pad(sec);
+
+    if (miniCountdownEl) {
+      miniCountdownEl.textContent =
+        d > 0
+          ? `2027 tra ${d}g ${pad(h)}:${pad(m)}:${pad(sec)}`
+          : `2027 tra ${pad(h)}:${pad(m)}:${pad(sec)}`;
+    }
+  }
+
+  let hasTickedWhileLocked = false;
+  syncMidnightGate();
+  setInterval(syncMidnightGate, 250);
+  document.addEventListener('visibilitychange', syncMidnightGate);
 })();

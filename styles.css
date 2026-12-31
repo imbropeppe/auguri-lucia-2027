@@ -132,6 +132,187 @@ body {
   z-index: 40;
 }
 
+/* =========================================================
+   MIDNIGHT 2027 COUNTDOWN LOCK SCREEN
+   ========================================================= */
+body.is-gate-locked .top-bar,
+body.is-gate-locked .stage {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.midnight-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  text-align: center;
+  background: linear-gradient(155deg, rgba(253, 247, 250, 0.92) 0%, rgba(249, 234, 242, 0.92) 48%, rgba(239, 231, 249, 0.94) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+}
+
+.midnight-gate.is-unlocked {
+  opacity: 0;
+  transform: scale(1.04);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -52%);
+  font-family: var(--font-display);
+  font-size: clamp(9rem, 30vw, 24rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(177, 137, 207, 0.16);
+  background: linear-gradient(180deg, rgba(230, 168, 197, 0.15) 0%, rgba(191, 166, 224, 0.05) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+  pointer-events: none;
+}
+
+.gate-card {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  padding: clamp(32px, 5vw, 48px) clamp(20px, 4.5vw, 40px);
+  border-radius: 34px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(251, 237, 245, 0.82) 55%, rgba(238, 229, 251, 0.86) 100%);
+  border: 1.5px solid rgba(191, 166, 224, 0.45);
+  box-shadow: 0 28px 70px -24px rgba(114, 78, 156, 0.3);
+}
+
+.gate-tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--violet-deep);
+  background: linear-gradient(135deg, rgba(230, 168, 197, 0.3), rgba(191, 166, 224, 0.35));
+  border: 1px solid rgba(186, 154, 212, 0.38);
+  padding: 6px 15px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 14px;
+}
+
+.gate-emoji {
+  font-size: 2.5rem;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.gate-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.4vw, 3.15rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  margin-bottom: 12px;
+}
+
+.gate-title span {
+  display: block;
+}
+
+.gate-subtitle {
+  font-size: clamp(0.96rem, 2.2vw, 1.06rem);
+  color: var(--ink-secondary);
+  max-width: 420px;
+  margin: 0 auto 26px;
+}
+
+.gate-subtitle strong {
+  color: var(--rose-deep);
+}
+
+.gate-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.2vw, 14px);
+  margin-bottom: 26px;
+}
+
+.gate-unit {
+  flex: 0 1 112px;
+  min-width: 78px;
+  padding: 16px 10px 13px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1.5px solid rgba(203, 174, 229, 0.48);
+  box-shadow: 0 14px 30px -18px rgba(133, 96, 178, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.gate-value {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 6vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(125deg, var(--rose-deep) 10%, var(--violet-deep) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gate-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.gate-sep {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  font-weight: 600;
+  color: var(--rose-accent);
+  margin-top: -16px;
+  animation: sepBlink 1.2s ease-in-out infinite;
+}
+
+@keyframes sepBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+.gate-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(186, 154, 212, 0.42);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.gate-lock-pill strong {
+  color: var(--violet-deep);
+}
+
 /* Toast notification */
 .toast {
   position: fixed;
@@ -929,7 +1110,8 @@ body {
   .inner-bubble,
   .btn-primary,
   .btn-glow,
-  .btn-pulse-ring {
+  .btn-pulse-ring,
+  .gate-sep {
     animation: none;
   }
 }
