@@ -2,12 +2,35 @@
   'use strict';
 
   /* =========================================================
-     1. STUDIO-STYLE ACOUSTIC SPUMANTE POP, FIZZ & FLUTE CLINK
+     1. REAL RECORDED CHAMPAGNE AUDIO (CORK POP + FIZZ + CLINK)
+        CC0 studio recordings from BigSoundBank
      ========================================================= */
   let soundEnabled = true;
   let audioCtx = null;
-  let masterBus = null;
-  let reverbNode = null;
+
+  const AUDIO_URLS = {
+    pop: 'audio/cork-pop.mp3?v=7',
+    fizz: 'audio/fizz.mp3?v=7',
+    cheers: 'audio/cheers.mp3?v=7'
+  };
+
+  const rawAudioData = { pop: null, fizz: null, cheers: null };
+  const decodedBuffers = { pop: null, fizz: null, cheers: null };
+  let preloadStarted = false;
+  let decodePromise = null;
+
+  // Lightweight HTML5 Audio fallback (used if opened via file:// or while decoding)
+  const fallbackAudio = typeof Audio === 'function'
+    ? {
+        pop: new Audio(AUDIO_URLS.pop),
+        cheers: new Audio(AUDIO_URLS.cheers)
+      }
+    : null;
+
+  if (fallbackAudio) {
+    fallbackAudio.pop.preload = 'auto';
+    fallbackAudio.cheers.preload = 'auto';
+  }
 
   const soundToggle = document.getElementById('sound-toggle');
   const soundIcon = document.getElementById('sound-icon');
@@ -20,234 +43,134 @@
     soundLabel.textContent = soundEnabled ? 'Suono' : 'Muto';
   });
 
+  function preloadRawAudio() {
+    if (preloadStarted || typeof fetch !== 'function') return;
+    preloadStarted = true;
+    Object.entries(AUDIO_URLS).forEach(([key, url]) => {
+      fetch(url)
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((arr) => {
+          if (arr) rawAudioData[key] = arr;
+        })
+        .catch(() => {
+          // Fallback HTML5 Audio will handle playback
+        });
+    });
+  }
+
+  function decodeAllBuffers() {
+    if (!audioCtx || decodePromise) return decodePromise;
+    if (typeof fetch !== 'function') return null;
+
+    decodePromise = Promise.all(
+      Object.entries(AUDIO_URLS).map(async ([key, url]) => {
+        if (decodedBuffers[key]) return;
+        try {
+          let raw = rawAudioData[key];
+          if (!raw) {
+            const res = await fetch(url);
+            if (!res.ok) return;
+            raw = await res.arrayBuffer();
+            rawAudioData[key] = raw;
+          }
+          // Slice so the cached ArrayBuffer stays reusable
+          decodedBuffers[key] = await audioCtx.decodeAudioData(raw.slice(0));
+        } catch (_) {
+          // Ignore and rely on fallback if a buffer fails
+        }
+      })
+    );
+    return decodePromise;
+  }
+
   function ensureAudioEngine() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return false;
 
     if (!audioCtx) {
       audioCtx = new AudioContextClass();
-
-      // Master dynamics compressor to keep everything crisp and clip-free
-      const comp = audioCtx.createDynamicsCompressor();
-      comp.threshold.setValueAtTime(-10, audioCtx.currentTime);
-      comp.knee.setValueAtTime(14, audioCtx.currentTime);
-      comp.ratio.setValueAtTime(4, audioCtx.currentTime);
-      comp.attack.setValueAtTime(0.002, audioCtx.currentTime);
-      comp.release.setValueAtTime(0.18, audioCtx.currentTime);
-      comp.connect(audioCtx.destination);
-      masterBus = comp;
-
-      // Subtle warm room impulse response for natural acoustic space
-      const irLen = Math.floor(audioCtx.sampleRate * 0.48);
-      const irBuf = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = irBuf.getChannelData(ch);
-        let lp = 0;
-        for (let i = 0; i < irLen; i++) {
-          const t = i / irLen;
-          const env = Math.pow(1 - t, 3.2);
-          const white = Math.random() * 2 - 1;
-          // Gentle low-pass smoothing for warm room reflections
-          lp = lp * 0.68 + white * 0.32;
-          d[i] = lp * env * 0.42;
-        }
-        // Subtle early room reflections
-        const tap1 = Math.floor(audioCtx.sampleRate * (ch === 0 ? 0.011 : 0.014));
-        const tap2 = Math.floor(audioCtx.sampleRate * (ch === 0 ? 0.027 : 0.031));
-        if (tap1 < irLen) d[tap1] += 0.35;
-        if (tap2 < irLen) d[tap2] += 0.22;
-      }
-
-      reverbNode = audioCtx.createConvolver();
-      reverbNode.buffer = irBuf;
-      const wetGain = audioCtx.createGain();
-      wetGain.gain.setValueAtTime(0.32, audioCtx.currentTime);
-      reverbNode.connect(wetGain);
-      wetGain.connect(masterBus);
     }
-
     if (audioCtx.state === 'suspended') {
       audioCtx.resume();
     }
+    decodeAllBuffers();
     return true;
   }
 
-  function createCorkPopBuffer(sr) {
-    // 130ms realistic cork shockwave + hollow glass bottle Helmholtz resonance
-    const len = Math.floor(sr * 0.13);
-    const buf = audioCtx.createBuffer(2, len, sr);
-    let phase1 = 0;
-    let phase2 = 0;
-    let lpNoise = 0;
+  function playHtmlFallback() {
+    if (!fallbackAudio) return;
+    try {
+      const pop = fallbackAudio.pop.cloneNode();
+      pop.volume = 0.95;
+      pop.play().catch(() => {});
 
-    for (let i = 0; i < len; i++) {
-      const t = i / sr;
-
-      // 1) Hollow bottle neck "PLOP" — fast downward pitch drop only (390Hz -> 118Hz)
-      const f1 = 118 + 275 * Math.exp(-t * 62);
-      const f2 = f1 * 2.18;
-      phase1 += (2 * Math.PI * f1) / sr;
-      phase2 += (2 * Math.PI * f2) / sr;
-
-      const bodyEnv = t < 0.0025 ? t / 0.0025 : Math.exp(-(t - 0.0025) * 34);
-      const bottleBody = (Math.sin(phase1) * 0.85 + Math.sin(phase2) * 0.22) * bodyEnv;
-
-      // 2) Sharp pressurized air crack transient ("PAF!") in the first 18ms
-      const crackEnv = t < 0.0012 ? t / 0.0012 : Math.exp(-(t - 0.0012) * 165);
-      const rawNoise = Math.random() * 2 - 1;
-      lpNoise = lpNoise * 0.45 + rawNoise * 0.55;
-      const airCrack = lpNoise * crackEnv * 1.15;
-
-      // 3) Subtle woody cork release snap (5ms-25ms)
-      const snapEnv = Math.exp(-t * 110);
-      const snap = Math.sin(2 * Math.PI * 640 * t * Math.exp(-t * 18)) * snapEnv * 0.3;
-
-      // Warm analog soft-saturation so the pop feels full & punchy
-      const sample = Math.tanh((bottleBody * 1.15 + airCrack + snap) * 1.35) * 0.88;
-      buf.getChannelData(0)[i] = sample;
-      buf.getChannelData(1)[i] = sample;
+      setTimeout(() => {
+        if (!soundEnabled) return;
+        const cheers = fallbackAudio.cheers.cloneNode();
+        cheers.volume = 0.55;
+        cheers.play().catch(() => {});
+      }, 420);
+    } catch (_) {
+      // Ignore playback restriction errors
     }
-    return buf;
-  }
-
-  function createChampagneFizzBuffer(sr) {
-    // 2.6s stereo pressurized foam hiss + realistic sparkling micro-bubble crackles
-    const duration = 2.6;
-    const len = Math.floor(sr * duration);
-    const buf = audioCtx.createBuffer(2, len, sr);
-    const left = buf.getChannelData(0);
-    const right = buf.getChannelData(1);
-
-    // Layer A: Soft airy CO2 foam bed (high-passed stereo pink-ish shimmer)
-    let prevL = 0;
-    let prevR = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / sr;
-      // Initial pressurized "PSSSSHH!" rush (0 -> 0.55s) blending into silky fizz tail
-      const rush = (t < 0.025 ? t / 0.025 : Math.exp(-(t - 0.025) * 4.4)) * 0.24;
-      const tail = (t < 0.08 ? t / 0.08 : Math.exp(-(t - 0.08) * 1.05)) * 0.055;
-      const env = rush + tail;
-
-      const wL = Math.random() * 2 - 1;
-      const wR = Math.random() * 2 - 1;
-      // Simple one-pole high-pass difference for airy mist without harsh rumble
-      const hpL = wL - prevL * 0.82;
-      const hpR = wR - prevR * 0.82;
-      prevL = wL;
-      prevR = wR;
-
-      left[i] = hpL * env;
-      right[i] = hpR * env;
-    }
-
-    // Layer B: ~260 individual sparkling micro-bubbles popping across stereo field
-    const bubbleCount = 260;
-    for (let b = 0; b < bubbleCount; b++) {
-      // Denser right after pop, thinning organically over 2.4s
-      const startSec = 0.04 + Math.pow(Math.random(), 1.55) * 2.35;
-      const startIdx = Math.floor(startSec * sr);
-      const popLen = Math.floor(sr * (0.002 + Math.random() * 0.0038));
-      const freq = 3200 + Math.random() * 5800;
-      const amp = (0.055 + Math.random() * 0.11) * Math.exp(-startSec * 0.65);
-      const pan = Math.random(); // 0 = left, 1 = right
-      const gainL = Math.cos(pan * Math.PI * 0.5) * amp;
-      const gainR = Math.sin(pan * Math.PI * 0.5) * amp;
-
-      for (let j = 0; j < popLen && startIdx + j < len; j++) {
-        const lt = j / sr;
-        const env = Math.exp(-lt * 950);
-        const sig = Math.sin(2 * Math.PI * freq * lt) * env;
-        left[startIdx + j] += sig * gainL;
-        right[startIdx + j] += sig * gainR;
-      }
-    }
-
-    return buf;
-  }
-
-  function triggerCrystalFluteClink(startTime, baseFreq, panValue, volume) {
-    // Realistic inharmonic crystal glass partials + tiny contact tap
-    const partials = [
-      { mult: 1.0, amp: 1.0, decay: 1.35 },
-      { mult: 1.77, amp: 0.38, decay: 0.92 },
-      { mult: 2.74, amp: 0.16, decay: 0.55 },
-      { mult: 3.88, amp: 0.07, decay: 0.32 }
-    ];
-
-    const panner = typeof audioCtx.createStereoPanner === 'function'
-      ? audioCtx.createStereoPanner()
-      : null;
-    const outNode = panner || masterBus;
-
-    if (panner) {
-      panner.pan.setValueAtTime(panValue, startTime);
-      panner.connect(masterBus);
-      panner.connect(reverbNode);
-    }
-
-    partials.forEach((p) => {
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(baseFreq * p.mult, startTime);
-
-      g.gain.setValueAtTime(0.0001, startTime);
-      g.gain.linearRampToValueAtTime(volume * p.amp, startTime + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0001, startTime + p.decay);
-
-      osc.connect(g);
-      g.connect(outNode);
-      if (!panner) g.connect(reverbNode);
-
-      osc.start(startTime);
-      osc.stop(startTime + p.decay + 0.03);
-    });
   }
 
   function playSpumantePopSound() {
     if (!soundEnabled) return;
     try {
-      if (!ensureAudioEngine()) return;
+      if (!ensureAudioEngine() || !decodedBuffers.pop) {
+        playHtmlFallback();
+        return;
+      }
 
       const now = audioCtx.currentTime;
-      const sr = audioCtx.sampleRate;
 
-      // 1) Crisp acoustic cork POP!
+      // 1) Real studio-recorded champagne cork POP!
       const popSrc = audioCtx.createBufferSource();
-      popSrc.buffer = createCorkPopBuffer(sr);
+      popSrc.buffer = decodedBuffers.pop;
       const popGain = audioCtx.createGain();
-      popGain.gain.setValueAtTime(0.95, now);
+      popGain.gain.setValueAtTime(1.0, now);
       popSrc.connect(popGain);
-      popGain.connect(masterBus);
-      popGain.connect(reverbNode);
+      popGain.connect(audioCtx.destination);
       popSrc.start(now);
 
-      // 2) Pressurized foam rush + sparkling stereo champagne bubbles
-      const fizzSrc = audioCtx.createBufferSource();
-      fizzSrc.buffer = createChampagneFizzBuffer(sr);
+      // 2) Real recorded sparkling effervescence (trimmed cleanly to pure fizz tail)
+      if (decodedBuffers.fizz) {
+        const fizzSrc = audioCtx.createBufferSource();
+        fizzSrc.buffer = decodedBuffers.fizz;
+        const fizzGain = audioCtx.createGain();
+        const fizzStart = now + 0.06;
+        const fizzDur = 1.85;
 
-      const fizzFilter = audioCtx.createBiquadFilter();
-      fizzFilter.type = 'bandpass';
-      fizzFilter.frequency.setValueAtTime(5200, now + 0.015);
-      fizzFilter.frequency.exponentialRampToValueAtTime(3400, now + 0.9);
-      fizzFilter.Q.setValueAtTime(0.55, now + 0.015);
+        fizzGain.gain.setValueAtTime(0.001, fizzStart);
+        fizzGain.gain.linearRampToValueAtTime(0.36, fizzStart + 0.1);
+        fizzGain.gain.setValueAtTime(0.32, fizzStart + 0.95);
+        fizzGain.gain.exponentialRampToValueAtTime(0.001, fizzStart + fizzDur);
 
-      const fizzGain = audioCtx.createGain();
-      fizzGain.gain.setValueAtTime(0.92, now + 0.015);
+        fizzSrc.connect(fizzGain);
+        fizzGain.connect(audioCtx.destination);
+        // Start at 2.25s offset (pure crisp bubbles fizzing, no pouring splash)
+        const offset = Math.min(2.25, Math.max(0, decodedBuffers.fizz.duration - fizzDur));
+        fizzSrc.start(fizzStart, offset, fizzDur);
+      }
 
-      fizzSrc.connect(fizzFilter);
-      fizzFilter.connect(fizzGain);
-      fizzGain.connect(masterBus);
-      fizzGain.connect(reverbNode);
-      fizzSrc.start(now + 0.015);
-
-      // 3) Authentic crystal flute double clink ("Cin cin!") right after the pour
-      triggerCrystalFluteClink(now + 0.36, 2180, -0.22, 0.068);
-      triggerCrystalFluteClink(now + 0.48, 2340, 0.22, 0.052);
+      // 3) Real recorded crystal champagne flute clink ("Cin cin!")
+      if (decodedBuffers.cheers) {
+        const cheersSrc = audioCtx.createBufferSource();
+        cheersSrc.buffer = decodedBuffers.cheers;
+        const cheersGain = audioCtx.createGain();
+        cheersGain.gain.setValueAtTime(0.56, now + 0.42);
+        cheersSrc.connect(cheersGain);
+        cheersGain.connect(audioCtx.destination);
+        cheersSrc.start(now + 0.42);
+      }
     } catch (_) {
-      // Ignore audio errors if blocked by browser policy
+      playHtmlFallback();
     }
   }
+
+  // Start preloading the 3 small real MP3 recordings immediately
+  preloadRawAudio();
 
   /* =========================================================
      2. CANVAS: FLYING CORK, FOAM JET, BUBBLES & PASTEL CONFETTI
