@@ -589,12 +589,12 @@
   let waterMode = false;
 
   const CHEERS_MESSAGES = [
-    'POP! 🍾 Cin cin Lucia! Ancora 1 stappatura per la sorpresa ✨',
+    'POP! 🍾 Cin cin Lucia! Dai, stappane almeno un’altra! 🥂',
     'Due bottiglie! Piano con lo spumante, Lucia! 😅🍾',
     'Terza bottiglia! Il 2027 parte decisamente forte! 🌸💜',
     'Quarta bottiglia?! Qui scatta il controllo bollicine! 😂🥂',
-    'Quinta bottiglia! Attenzione: ne rimane solo una in cantina! 🍾👀',
-    'Sesta bottiglia!! Hai ufficialmente esaurito la cantina! 🍾😱'
+    'Quinta bottiglia! Attenzione: è rimasta solo l’ultima! 🍾👀',
+    'Sesta bottiglia!! Bottiglia finita, non ne restano più! 🍾😱'
   ];
 
   function updatePopDots(count) {
@@ -627,12 +627,12 @@
           'Lucia, <strong>4 bottiglie</strong> stappate! Di questo passo entri direttamente nel <strong>2029</strong>… sicura di non voler passare all’acqua? 😂💧';
       }
     } else {
-      if (tipsyTag) tipsyTag.textContent = '🍾 Fine delle scorte';
+      if (tipsyTag) tipsyTag.textContent = '🍾 Fine delle bollicine';
       if (tipsyEmoji) tipsyEmoji.textContent = '🍾😱';
-      if (tipsyTitle) tipsyTitle.textContent = 'Hai esaurito la cantina!';
+      if (tipsyTitle) tipsyTitle.textContent = 'Bottiglia finita!';
       if (tipsyText) {
         tipsyText.innerHTML =
-          `<strong>${count} bottiglie su ${MAX_BOTTLES}</strong> stappate, Lucia! Hai finito tutto lo spumante della casa… adesso non resta davvero che passare all’acqua! 😂💧🥂`;
+          `<strong>${count} bottiglie su ${MAX_BOTTLES}</strong> stappate, Lucia! Non c’è rimasta nemmeno una goccia di spumante… adesso si passa davvero all’acqua! 😂💧🥂`;
       }
     }
 
@@ -641,7 +641,7 @@
     if (tipsyMoreBtn) tipsyMoreBtn.style.display = isCellarEmpty ? 'none' : '';
     if (tipsyWaterLabel) {
       tipsyWaterLabel.textContent = isCellarEmpty
-        ? 'Ok, cantina finita… passo all’acqua!'
+        ? 'Ok, bottiglia finita… passo all’acqua!'
         : 'Promesso, passo all’acqua';
     }
 
@@ -669,28 +669,28 @@
     bottleTrigger.setAttribute('aria-disabled', 'true');
     bottleTrigger.setAttribute(
       'aria-label',
-      cellarEmpty ? 'Cantina esaurita: bottiglie finite' : 'Spumante chiuso: modalità acqua attivata'
+      cellarEmpty ? 'Bottiglia finita: spumante terminato' : 'Spumante chiuso: modalità acqua attivata'
     );
 
     stappaBtn.disabled = true;
     stappaBtn.classList.add('is-water-locked');
     stappaLabel.textContent = cellarEmpty
-      ? '🍾 Cantina esaurita — ora solo acqua 💧'
+      ? '🍾 Bottiglia finita — ora solo acqua 💧'
       : '💧 Modalità acqua attivata';
 
     if (waterBadge) {
       waterBadge.textContent = cellarEmpty
-        ? '🍾 Cantina esaurita! Ora solo acqua 💧'
+        ? '🍾 Bottiglia finita! Ora solo acqua 💧'
         : '💧 Pausa acqua — stop bollicine!';
       waterBadge.setAttribute('aria-hidden', 'false');
     }
 
     cheersCounter.textContent = cellarEmpty
-      ? 'Missione compiuta Lucia: 6 bottiglie su 6, hai esaurito la cantina! Buon 2027! 😂💜'
+      ? 'Missione compiuta Lucia: 6 bottiglie su 6, bottiglia finita! Buon 2027! 😂💜'
       : `Brava Lucia! ${cheersCount} bottiglie bastano e avanzano — ora solo acqua 💧✨`;
     closeTipsyModal(
       cellarEmpty
-        ? 'Cantina ufficialmente vuota! Ora solo acqua 💧💜'
+        ? 'Bottiglia finita! Ora solo acqua 💧💜'
         : 'Scelta saggia! Ora solo acqua 💧💜'
     );
   }
@@ -805,15 +805,15 @@
         showToast(CHEERS_MESSAGES[msgIndex]);
 
         if (cheersCount === 1) {
-          cheersCounter.innerHTML = '<strong>1/2</strong> — ancora 1 stappatura per la sorpresa! ✨';
+          cheersCounter.innerHTML = '<strong>1/2</strong> — dai, almeno un’altra stappatura! 🥂';
         } else if (cheersCount === 2) {
           cheersCounter.textContent = '2 bottiglie stappate… ehi Lucia, piano con lo spumante! 😉🥂';
         } else if (cheersCount === 4) {
           cheersCounter.textContent = '4 bottiglie stappate… ma quante ne stappi?! 😂🥂';
         } else if (cheersCount === 5) {
-          cheersCounter.textContent = '5 bottiglie stappate — ultima bottiglia rimasta in cantina! 🍾';
+          cheersCounter.textContent = '5 bottiglie stappate — ne resta solo una! 🍾';
         } else if (cheersCount >= MAX_BOTTLES) {
-          cheersCounter.textContent = '6 bottiglie stappate — cantina ufficialmente esaurita! 🍾😂';
+          cheersCounter.textContent = '6 bottiglie stappate — bottiglia finita! 🍾😂';
         } else {
           cheersCounter.textContent = `${cheersCount} bottiglie stappate per il 2027 di Lucia 🥂`;
         }
