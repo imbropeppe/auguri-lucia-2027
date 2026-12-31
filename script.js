@@ -93,6 +93,16 @@
     if (audioCtx.state === 'suspended') {
       audioCtx.resume();
     }
+    // Play a 1-sample silent buffer synchronously to guarantee iOS Safari unlock
+    try {
+      const silent = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = silent;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch (_) {
+      // ignore
+    }
     decodeAllBuffers();
     return true;
   }
@@ -869,6 +879,8 @@
     /(?:^\?|&)preview=2027(?:&|$)/.test(window.location.search);
 
   let unlockedOnce = false;
+  let hasTickedWhileLocked = false;
+  let gateTimer = null;
 
   function pad(n) {
     return String(n).padStart(2, '0');
@@ -876,12 +888,24 @@
 
   function unlockFor2027(celebrateTransition) {
     isGateLocked = false;
+    if (gateTimer) {
+      clearInterval(gateTimer);
+      gateTimer = null;
+    }
     if (document.body) {
       document.body.classList.remove('is-gate-locked');
     }
     if (midnightGateEl) {
       midnightGateEl.classList.add('is-unlocked');
       midnightGateEl.setAttribute('aria-hidden', 'true');
+      if (!celebrateTransition) {
+        // Already 2027 on load: hide immediately with zero fade flash
+        midnightGateEl.style.display = 'none';
+      } else {
+        setTimeout(() => {
+          midnightGateEl.style.display = 'none';
+        }, 720);
+      }
     }
     if (miniCountdownEl) {
       miniCountdownEl.textContent = previewBypass ? 'Anteprima 2027 ✦' : 'Buon 2027 ✦';
@@ -891,11 +915,13 @@
       bottleTrigger.disabled = false;
     }
 
-    if (celebrateTransition && !prefersReducedMotion) {
-      spawnSkyBurst(width * 0.3, height * 0.28, 52);
-      setTimeout(() => spawnSkyBurst(width * 0.7, height * 0.26, 52), 220);
-      setTimeout(() => spawnSkyBurst(width * 0.5, height * 0.22, 60), 440);
+    if (celebrateTransition) {
       showToast('🎆 È il 2027! Ora puoi stappare, Lucia! 🍾✨');
+      if (!prefersReducedMotion) {
+        spawnSkyBurst(width * 0.3, height * 0.28, 52);
+        setTimeout(() => spawnSkyBurst(width * 0.7, height * 0.26, 52), 220);
+        setTimeout(() => spawnSkyBurst(width * 0.5, height * 0.22, 60), 440);
+      }
     }
   }
 
@@ -906,7 +932,7 @@
       const wasLocked = !unlockedOnce && diff <= 0 && !previewBypass && document.body && document.body.classList.contains('is-gate-locked');
       if (!unlockedOnce) {
         unlockedOnce = true;
-        // Only celebrate transition if the user actually watched it tick down to 00:00
+        // Only animate celebration if the user watched it cross 00:00 live
         unlockFor2027(wasLocked && hasTickedWhileLocked);
       }
       return;
@@ -944,8 +970,11 @@
     }
   }
 
-  let hasTickedWhileLocked = false;
   syncMidnightGate();
-  setInterval(syncMidnightGate, 250);
+  if (!unlockedOnce) {
+    gateTimer = setInterval(syncMidnightGate, 250);
+  }
   document.addEventListener('visibilitychange', syncMidnightGate);
+  window.addEventListener('focus', syncMidnightGate);
+  window.addEventListener('pageshow', syncMidnightGate);
 })();
