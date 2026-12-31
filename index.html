@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buon 2027, Lucia ✨</title>
+  <meta name="description" content="Auguri Lucia, che sia un 2027 luminoso e pazzerello!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Soft pastel aurora backdrop -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-rose"></div>
+    <div class="orb orb-lavender"></div>
+    <div class="orb orb-blush"></div>
+    <div class="orb orb-lilac"></div>
+  </div>
+
+  <!-- Interactive confetti, sparkles & pastel fireworks canvas -->
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="top-bar">
+    <div class="top-pill">
+      <span class="pill-dot" aria-hidden="true"></span>
+      <span>Edizione Speciale &bull; Buon 2027</span>
+    </div>
+    <button id="header-sparkle-btn" class="ghost-pill" type="button" aria-label="Lancia coriandoli pastello">
+      <span aria-hidden="true">✦</span> Scintille
+    </button>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero" id="top">
+      <div class="hero-watermark" aria-hidden="true">2027</div>
+
+      <div class="hero-inner">
+        <p class="eyebrow">
+          <span class="sparkle-icon" aria-hidden="true">✧</span>
+          Per te, nel nuovo anno che arriva
+          <span class="sparkle-icon" aria-hidden="true">✧</span>
+        </p>
+
+        <h1 class="hero-title">
+          <span class="title-line">Auguri Lucia,</span>
+          <span class="title-line title-accent">che sia un anno <em>pazzerello!</em></span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Che il <strong>2027</strong> ti porti risate improvvise, avventure fuori programma,
+          sogni leggeri e mille piccoli colpi di scena meravigliosi.
+        </p>
+
+        <div class="hero-actions">
+          <button id="celebrate-btn" class="btn-primary" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-label">✨ Stappa il 2027</span>
+          </button>
+          <a href="#auguri-pazzerelli" class="btn-secondary">
+            Scopri i tuoi auguri <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+
+        <p class="cheers-counter" id="cheers-counter" aria-live="polite">
+          Tocca il bottone per iniziare i festeggiamenti
+        </p>
+
+        <!-- Live Countdown to 2027 -->
+        <div class="countdown-card" id="countdown-card">
+          <div class="countdown-label" id="countdown-label">Conto alla rovescia verso il 2027</div>
+          <div class="countdown-grid" id="countdown-grid" aria-label="Conto alla rovescia al 2027">
+            <div class="time-unit">
+              <span class="time-value" id="cd-days">00</span>
+              <span class="time-name">Giorni</span>
+            </div>
+            <span class="time-sep" aria-hidden="true">:</span>
+            <div class="time-unit">
+              <span class="time-value" id="cd-hours">00</span>
+              <span class="time-name">Ore</span>
+            </div>
+            <span class="time-sep" aria-hidden="true">:</span>
+            <div class="time-unit">
+              <span class="time-value" id="cd-minutes">00</span>
+              <span class="time-name">Minuti</span>
+            </div>
+            <span class="time-sep" aria-hidden="true">:</span>
+            <div class="time-unit">
+              <span class="time-value" id="cd-seconds">00</span>
+              <span class="time-name">Secondi</span>
+            </div>
+          </div>
+          <div class="countdown-arrived hidden" id="countdown-arrived">
+            <span>🥂 Benvenuto 2027! Che la festa pazzerella abbia inizio! ✨</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE FORTUNE / WISH GENERATOR -->
+    <section class="section oracle-section" id="auguri-pazzerelli">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Capsule 2027</span>
+          <h2>Pesca un momento <em>pazzerello</em> per il tuo anno</h2>
+          <p>Ogni clic svela una piccola profezia felice dedicata a te, Lucia.</p>
+        </div>
+
+        <div class="oracle-card" id="oracle-card">
+          <div class="oracle-badge" id="oracle-badge">Profezia #01</div>
+          <div class="oracle-emoji" id="oracle-emoji" aria-hidden="true">🌸</div>
+          <blockquote class="oracle-quote" id="oracle-quote">
+            Un viaggio deciso all’ultimo minuto, con la valigia chiusa in dieci minuti e la colonna sonora perfetta.
+          </blockquote>
+          <p class="oracle-sub" id="oracle-sub">Livello di pazzia: deliziosamente imprevedibile</p>
+          <div class="oracle-actions">
+            <button id="next-wish-btn" class="btn-primary btn-compact" type="button">
+              <span class="btn-glow" aria-hidden="true"></span>
+              <span class="btn-label">✦ Estrai un altro augurio</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITORIAL MOODBOARD / 4 VIBES OF 2027 -->
+    <section class="section mood-section" id="ingredienti">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">La ricetta del 2027</span>
+          <h2>Quattro ingredienti per un anno indimenticabile</h2>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide tone-rose">
+            <div class="card-index">01</div>
+            <h3>Follia gentile</h3>
+            <p>
+              Quel pizzico di spontaneità che trasforma un martedì qualunque
+              in una storia da raccontare ridendo per mesi.
+            </p>
+            <div class="card-chip">Spontaneità 100%</div>
+          </article>
+
+          <article class="bento-card tone-lavender">
+            <div class="card-index">02</div>
+            <h3>Leggerezza vera</h3>
+            <p>
+              Meno pensieri pesanti, più giornate luminose, caffè condivisi e risate contagiose.
+            </p>
+            <div class="card-chip">Zero stress</div>
+          </article>
+
+          <article class="bento-card tone-lilac">
+            <div class="card-index">03</div>
+            <h3>Colpi di scena</h3>
+            <p>
+              Sorprese belle, inviti inaspettati e porte che si aprono proprio quando meno te lo aspetti.
+            </p>
+            <div class="card-chip">Plot twist felici</div>
+          </article>
+
+          <article class="bento-card bento-wide tone-blush">
+            <div class="card-index">04</div>
+            <h3>Sogni formato grande</h3>
+            <p>
+              Il coraggio di buttarti nelle cose che ti fanno brillare gli occhi —
+              perché il 2027 è il tuo palcoscenico migliore.
+            </p>
+            <div class="card-chip">Solo buone vibrazioni</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE WISH CONSTELLATION -->
+    <section class="section wish-section" id="desideri">
+      <div class="container">
+        <div class="wish-box">
+          <div class="section-header compact">
+            <span class="section-tag">Costellazione 2027</span>
+            <h2>Esprimi un desiderio per il nuovo anno</h2>
+            <p>Scrivilo qui sotto e lancialo tra le stelle rosa e lilla del tuo 2027.</p>
+          </div>
+
+          <form id="wish-form" class="wish-form" autocomplete="off">
+            <label for="wish-input" class="sr-only">Scrivi un desiderio per il 2027</label>
+            <input
+              id="wish-input"
+              class="wish-input"
+              type="text"
+              maxlength="110"
+              placeholder="Es. Un'estate indimenticabile, mille risate..."
+              required
+            />
+            <button type="submit" class="btn-primary btn-compact">
+              <span class="btn-glow" aria-hidden="true"></span>
+              <span class="btn-label">Lancia ✧</span>
+            </button>
+          </form>
+
+          <div id="wish-sky" class="wish-sky" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAND FINALE / CLOSING TOAST -->
+    <section class="section finale-section">
+      <div class="container">
+        <div class="finale-card">
+          <span class="finale-year" aria-hidden="true">✦ 2027 ✦</span>
+          <h2>In alto i calici, Lucia!</h2>
+          <p>
+            Che ogni giorno di questo nuovo anno abbia la dolcezza del rosa,
+            la magia del lilla e tutta l’energia di un anno davvero <strong>pazzerello</strong>.
+          </p>
+          <button id="finale-btn" class="btn-primary" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-label">🎆 Accendi i fuochi del 2027</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Fatto con affetto per <strong>Lucia</strong> &bull; Buon 2027 ✦</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
