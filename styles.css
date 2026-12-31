@@ -317,6 +317,57 @@ body {
   opacity: 0.95;
 }
 
+.water-badge {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  z-index: 10;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(179, 154, 217, 0.55);
+  color: var(--ink-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 14px 32px -12px rgba(103, 76, 146, 0.34);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bottle-stage.is-water-mode .water-badge {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.bottle-stage.is-water-mode .bottle-button {
+  cursor: default;
+  pointer-events: none;
+}
+
+.bottle-stage.is-water-mode .spumante-svg {
+  opacity: 0.45;
+  filter: grayscale(0.25) drop-shadow(0 12px 20px rgba(125, 93, 176, 0.14));
+  transform: scale(0.95);
+}
+
+.bottle-stage.is-water-mode .bottle-group {
+  transform: rotate(0deg);
+}
+
+.bottle-stage.is-water-mode .svg-cork {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bottle-stage.is-water-mode .inner-bubble {
+  animation: none;
+  opacity: 0.2;
+}
+
 .foam-halo {
   position: absolute;
   top: 6%;
@@ -504,6 +555,22 @@ body {
   opacity: 0.88;
 }
 
+.btn-primary.is-water-locked,
+.btn-primary.is-water-locked:hover,
+.btn-primary.is-water-locked:disabled {
+  background: linear-gradient(135deg, rgba(244, 238, 252, 0.94), rgba(235, 226, 248, 0.94));
+  color: var(--ink-secondary);
+  border: 1.5px solid rgba(179, 154, 217, 0.48);
+  box-shadow: 0 10px 24px -14px rgba(125, 93, 176, 0.25);
+  transform: none;
+  cursor: not-allowed;
+  opacity: 0.92;
+}
+
+.btn-primary.is-water-locked .btn-glow {
+  display: none;
+}
+
 .btn-glow {
   position: absolute;
   inset: 0;
@@ -605,44 +672,142 @@ body {
 }
 
 .tipsy-text {
-  font-size: 0.98rem;
-  line-height: 1.58;
+  font-size: 0.96rem;
+  line-height: 1.56;
   color: var(--ink-secondary);
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 .tipsy-text strong {
   color: var(--rose-deep);
 }
 
+.tipsy-choice-prompt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
 .tipsy-actions {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
 }
 
-.btn-primary.btn-compact {
-  padding: 13px 26px;
-  font-size: 0.95rem;
-}
-
-.tipsy-link-btn {
-  background: none;
-  border: none;
+.choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 20px;
   font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ink-muted);
+  text-align: left;
   cursor: pointer;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  transition: color 0.2s ease, background 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
-.tipsy-link-btn:hover {
-  color: var(--violet-deep);
-  background: rgba(191, 166, 224, 0.16);
+.choice-btn:hover {
+  transform: translateY(-2px);
+}
+
+.choice-btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.choice-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-main {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.choice-sub {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Option 1: Calm water / stop bottles */
+.choice-water {
+  background: linear-gradient(135deg, #ffffff 0%, #f3ecfc 100%);
+  border: 2px solid rgba(169, 142, 212, 0.58);
+  color: var(--ink-primary);
+  box-shadow: 0 10px 26px -14px rgba(125, 93, 176, 0.32);
+}
+
+.choice-water:hover {
+  border-color: var(--violet-accent);
+  box-shadow: 0 14px 30px -12px rgba(125, 93, 176, 0.42);
+}
+
+.choice-water .choice-icon {
+  background: rgba(191, 166, 224, 0.24);
+}
+
+.choice-water .choice-sub {
+  color: var(--ink-secondary);
+}
+
+/* Option 2: Keep popping bottles */
+.choice-continue {
+  background: linear-gradient(135deg, var(--rose-accent) 0%, var(--violet-accent) 100%);
+  border: 2px solid transparent;
+  color: #ffffff;
+  box-shadow: 0 14px 30px -12px rgba(211, 130, 171, 0.52);
+}
+
+.choice-continue:hover {
+  box-shadow: 0 18px 34px -10px rgba(155, 124, 201, 0.58);
+}
+
+.choice-continue .choice-icon {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.choice-continue .choice-sub {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.choice-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  margin: 2px 6px;
+}
+
+.choice-divider::before,
+.choice-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(186, 154, 212, 0.45), transparent);
 }
 
 @media (max-width: 540px) {

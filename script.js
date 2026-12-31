@@ -646,15 +646,16 @@
   const cheersCounter = document.getElementById('cheers-counter');
   const toastEl = document.getElementById('toast');
   const tipsyModal = document.getElementById('tipsy-modal');
-  const tipsyBackdrop = document.getElementById('tipsy-backdrop');
   const tipsyWaterBtn = document.getElementById('tipsy-water-btn');
   const tipsyMoreBtn = document.getElementById('tipsy-more-btn');
+  const waterBadge = document.getElementById('water-badge');
 
   let cheersCount = 0;
   let isAnimating = false;
   let fizzInterval = null;
   let toastTimeout = null;
   let tipsyShown = false;
+  let waterMode = false;
 
   const CHEERS_MESSAGES = [
     'POP! 🍾 Cin cin Lucia, buon 2027 pazzerello! ✨',
@@ -679,24 +680,39 @@
     if (toastMessage) showToast(toastMessage);
   }
 
+  function activateWaterMode() {
+    waterMode = true;
+    clearInterval(fizzInterval);
+
+    bottleStage.classList.remove('is-popped', 'is-recoil', 'is-bursting', 'is-shaking');
+    bottleStage.classList.add('is-water-mode');
+
+    bottleTrigger.disabled = true;
+    bottleTrigger.setAttribute('aria-disabled', 'true');
+    bottleTrigger.setAttribute('aria-label', 'Spumante chiuso: modalità acqua attivata');
+
+    stappaBtn.disabled = true;
+    stappaBtn.classList.add('is-water-locked');
+    stappaLabel.textContent = '💧 Modalità acqua attivata';
+
+    if (waterBadge) {
+      waterBadge.setAttribute('aria-hidden', 'false');
+    }
+
+    cheersCounter.textContent = 'Brava Lucia! 3 bottiglie bastano e avanzano — ora solo acqua 💧✨';
+    closeTipsyModal('Scelta saggia! Spumante chiuso, ora solo acqua 💧💜');
+  }
+
   if (tipsyWaterBtn) {
-    tipsyWaterBtn.addEventListener('click', () => {
-      closeTipsyModal('Brava Lucia! Idratazione approvata 💧✨');
-    });
+    tipsyWaterBtn.addEventListener('click', activateWaterMode);
   }
   if (tipsyMoreBtn) {
     tipsyMoreBtn.addEventListener('click', () => {
-      closeTipsyModal('Va bene, ma l’ultima davvero eh! 😜🥂');
+      stappaBtn.disabled = false;
+      bottleTrigger.disabled = false;
+      closeTipsyModal('Modalità Capodanno senza freni: puoi stappare ancora! 😜🍾');
     });
   }
-  if (tipsyBackdrop) {
-    tipsyBackdrop.addEventListener('click', () => closeTipsyModal());
-  }
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && tipsyModal && tipsyModal.classList.contains('is-open')) {
-      closeTipsyModal();
-    }
-  });
 
   function showToast(message) {
     toastEl.textContent = message;
@@ -729,7 +745,7 @@
   }
 
   function triggerSpumantePop() {
-    if (isAnimating) return;
+    if (isAnimating || waterMode) return;
     isAnimating = true;
     stappaBtn.disabled = true;
     clearInterval(fizzInterval);
@@ -803,14 +819,18 @@
           cheersCounter.textContent = `${cheersCount} bottiglie stappate per il 2027 di Lucia 🥂`;
         }
 
-        if (cheersCount === 3 && !tipsyShown) {
-          tipsyShown = true;
-          setTimeout(openTipsyModal, 780);
-        }
-
+        const willPromptChoice = cheersCount === 3 && !tipsyShown;
         stappaLabel.textContent = '🥂 Stappa un’altra bottiglia';
-        stappaBtn.disabled = false;
         isAnimating = false;
+
+        if (willPromptChoice) {
+          tipsyShown = true;
+          stappaBtn.disabled = true;
+          bottleTrigger.disabled = true;
+          setTimeout(openTipsyModal, 720);
+        } else {
+          stappaBtn.disabled = false;
+        }
 
         setTimeout(() => {
           bottleStage.classList.remove('is-recoil', 'is-bursting');

@@ -37,13 +37,24 @@
         Siamo già a <strong>3 bottiglie</strong> stappate! Va bene un anno pazzerello,
         ma non bere troppo… altrimenti il 1° gennaio ti svegli direttamente nel <strong>2028</strong>! 😂
       </p>
+      <p class="tipsy-choice-prompt">Scegli come proseguire:</p>
       <div class="tipsy-actions">
-        <button id="tipsy-water-btn" class="btn-primary btn-compact" type="button">
-          <span class="btn-glow" aria-hidden="true"></span>
-          <span class="btn-label">Promesso, passo all’acqua 💧</span>
+        <button id="tipsy-water-btn" class="choice-btn choice-water" type="button">
+          <span class="choice-icon" aria-hidden="true">💧</span>
+          <span class="choice-copy">
+            <span class="choice-main">Promesso, passo all’acqua</span>
+            <span class="choice-sub">Chiude qui lo spumante (stop bottiglie)</span>
+          </span>
         </button>
-        <button id="tipsy-more-btn" class="tipsy-link-btn" type="button">
-          Dai, solo un’altra… è Capodanno! 😜
+
+        <div class="choice-divider" aria-hidden="true"><span>oppure</span></div>
+
+        <button id="tipsy-more-btn" class="choice-btn choice-continue" type="button">
+          <span class="choice-icon" aria-hidden="true">🍾</span>
+          <span class="choice-copy">
+            <span class="choice-main">Ma è Capodanno, continuo!</span>
+            <span class="choice-sub">Sblocca ancora altre bottiglie 😜</span>
+          </span>
         </button>
       </div>
     </div>
@@ -81,6 +92,11 @@
 
         <!-- Creamy foam crown right at mouth (shown on pop) -->
         <div class="foam-halo" id="foam-halo" aria-hidden="true"></div>
+
+        <!-- Shown if Lucia chooses water mode -->
+        <div class="water-badge" id="water-badge" aria-hidden="true">
+          💧 Pausa acqua — stop bollicine!
+        </div>
 
         <button
           id="bottle-trigger"
