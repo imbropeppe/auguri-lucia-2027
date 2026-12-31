@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Soft pastel aurora backdrop -->
@@ -30,21 +30,21 @@
   <div id="tipsy-modal" class="tipsy-modal" role="dialog" aria-modal="true" aria-labelledby="tipsy-title" aria-hidden="true">
     <div class="tipsy-backdrop" id="tipsy-backdrop"></div>
     <div class="tipsy-card">
-      <span class="tipsy-tag">🥂 Avviso Bollicine</span>
-      <div class="tipsy-emoji" aria-hidden="true">🍾😅</div>
+      <span id="tipsy-tag" class="tipsy-tag">🥂 Avviso Bollicine</span>
+      <div id="tipsy-emoji" class="tipsy-emoji" aria-hidden="true">🍾😅</div>
       <h2 id="tipsy-title" class="tipsy-title">Ehi Lucia, piano con lo spumante!</h2>
       <p id="tipsy-text" class="tipsy-text">
-        Siamo già a <strong>3 bottiglie</strong> stappate! Va bene un anno pazzerello,
+        Siamo già a <strong>2 bottiglie</strong> stappate! Va bene un anno pazzerello,
         ma non bere troppo… altrimenti il 1° gennaio ti svegli direttamente nel <strong>2028</strong>! 😂
       </p>
-      <p class="tipsy-choice-prompt">Cosa scegli?</p>
+      <p id="tipsy-choice-prompt" class="tipsy-choice-prompt">Cosa scegli?</p>
       <div class="tipsy-actions">
         <button id="tipsy-water-btn" class="choice-btn choice-water" type="button">
           <span class="choice-icon" aria-hidden="true">💧</span>
-          <span class="choice-main">Promesso, passo all’acqua</span>
+          <span id="tipsy-water-label" class="choice-main">Promesso, passo all’acqua</span>
         </button>
 
-        <div class="choice-divider" aria-hidden="true"><span>oppure</span></div>
+        <div id="choice-divider" class="choice-divider" aria-hidden="true"><span>oppure</span></div>
 
         <button id="tipsy-more-btn" class="choice-btn choice-continue" type="button">
           <span class="choice-icon" aria-hidden="true">🍾</span>
@@ -286,20 +286,19 @@
           <span class="btn-pulse-ring ring-2" aria-hidden="true"></span>
         </div>
 
-        <div class="pop-progress" id="pop-progress" aria-label="Progresso verso 3 stappature">
+        <div class="pop-progress" id="pop-progress" aria-label="Progresso verso 2 stappature">
           <div class="pop-dots" aria-hidden="true">
             <span class="pop-dot" data-step="1"></span>
             <span class="pop-dot" data-step="2"></span>
-            <span class="pop-dot" data-step="3"></span>
           </div>
           <p class="cheers-counter" id="cheers-counter" aria-live="polite">
-            Stappa almeno <strong>3 bottiglie</strong> per una sorpresa ✨ (0/3)
+            Stappa almeno <strong>2 bottiglie</strong> per una sorpresa ✨ (0/2)
           </p>
         </div>
       </div>
     </section>
   </main>
 
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>

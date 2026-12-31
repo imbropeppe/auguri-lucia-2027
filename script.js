@@ -569,13 +569,19 @@
   const cheersCounter = document.getElementById('cheers-counter');
   const toastEl = document.getElementById('toast');
   const tipsyModal = document.getElementById('tipsy-modal');
+  const tipsyTag = document.getElementById('tipsy-tag');
+  const tipsyEmoji = document.getElementById('tipsy-emoji');
   const tipsyTitle = document.getElementById('tipsy-title');
   const tipsyText = document.getElementById('tipsy-text');
+  const tipsyChoicePrompt = document.getElementById('tipsy-choice-prompt');
   const tipsyWaterBtn = document.getElementById('tipsy-water-btn');
+  const tipsyWaterLabel = document.getElementById('tipsy-water-label');
+  const choiceDivider = document.getElementById('choice-divider');
   const tipsyMoreBtn = document.getElementById('tipsy-more-btn');
   const waterBadge = document.getElementById('water-badge');
   const popDots = document.querySelectorAll('.pop-dot');
 
+  const MAX_BOTTLES = 6;
   let cheersCount = 0;
   let isAnimating = false;
   let fizzInterval = null;
@@ -583,17 +589,17 @@
   let waterMode = false;
 
   const CHEERS_MESSAGES = [
-    'POP! 🍾 Cin cin Lucia! Ancora 2 stappature per la sorpresa ✨',
-    'Bollicine rosa e lilla! Dai, ne manca solo 1! 🥂',
-    'Tre bottiglie! Piano con lo spumante, Lucia! 😅🍾',
+    'POP! 🍾 Cin cin Lucia! Ancora 1 stappatura per la sorpresa ✨',
+    'Due bottiglie! Piano con lo spumante, Lucia! 😅🍾',
+    'Terza bottiglia! Il 2027 parte decisamente forte! 🌸💜',
     'Quarta bottiglia?! Qui scatta il controllo bollicine! 😂🥂',
-    'Cinque bottiglie! Il 2027 parte decisamente forte! 🌸💜',
-    'Sei bottiglie!! Lucia, ferma tutto! 😂🍾'
+    'Quinta bottiglia! Attenzione: ne rimane solo una in cantina! 🍾👀',
+    'Sesta bottiglia!! Hai ufficialmente esaurito la cantina! 🍾😱'
   ];
 
   function updatePopDots(count) {
-    // Fill dots 1..3 for the initial 3-pop goal, and cycle subtly every 3 pops afterwards
-    const filled = count === 0 ? 0 : ((count - 1) % 3) + 1;
+    // Fill 2 pastel dots per cycle (2, 4, 6)
+    const filled = count === 0 ? 0 : ((count - 1) % 2) + 1;
     popDots.forEach((dot, idx) => {
       dot.classList.toggle('is-filled', idx < filled);
     });
@@ -602,20 +608,41 @@
   function openTipsyModal(count) {
     if (!tipsyModal) return;
 
-    if (tipsyTitle && tipsyText) {
-      if (count === 3) {
-        tipsyTitle.textContent = 'Ehi Lucia, piano con lo spumante!';
+    const isCellarEmpty = count >= MAX_BOTTLES;
+
+    if (count === 2) {
+      if (tipsyTag) tipsyTag.textContent = '🥂 Avviso Bollicine';
+      if (tipsyEmoji) tipsyEmoji.textContent = '🍾😅';
+      if (tipsyTitle) tipsyTitle.textContent = 'Ehi Lucia, piano con lo spumante!';
+      if (tipsyText) {
         tipsyText.innerHTML =
-          'Siamo già a <strong>3 bottiglie</strong> stappate! Va bene un anno pazzerello, ma non bere troppo… altrimenti il 1° gennaio ti svegli direttamente nel <strong>2028</strong>! 😂';
-      } else if (count === 6) {
-        tipsyTitle.textContent = 'Ancora?! Siamo già a 6 bottiglie!';
-        tipsyText.innerHTML =
-          'Lucia, <strong>6 bottiglie</strong> stappate! Qui non è più un brindisi, è un’intera cantina… sicura di non voler passare all’acqua? 😂💧';
-      } else {
-        tipsyTitle.textContent = `Aiuto! ${count} bottiglie stappate!`;
-        tipsyText.innerHTML =
-          `Siamo a quota <strong>${count} bottiglie</strong>! Di questo passo entri direttamente nel <strong>2029</strong>… un bicchierino d’acqua ora ci sta proprio! 😅🥂`;
+          'Siamo già a <strong>2 bottiglie</strong> stappate! Va bene un anno pazzerello, ma non bere troppo… altrimenti il 1° gennaio ti svegli direttamente nel <strong>2028</strong>! 😂';
       }
+    } else if (count === 4) {
+      if (tipsyTag) tipsyTag.textContent = '🥂 Allarme Bollicine';
+      if (tipsyEmoji) tipsyEmoji.textContent = '🥂😂';
+      if (tipsyTitle) tipsyTitle.textContent = 'Ancora?! Siamo già a 4 bottiglie!';
+      if (tipsyText) {
+        tipsyText.innerHTML =
+          'Lucia, <strong>4 bottiglie</strong> stappate! Di questo passo entri direttamente nel <strong>2029</strong>… sicura di non voler passare all’acqua? 😂💧';
+      }
+    } else {
+      if (tipsyTag) tipsyTag.textContent = '🍾 Fine delle scorte';
+      if (tipsyEmoji) tipsyEmoji.textContent = '🍾😱';
+      if (tipsyTitle) tipsyTitle.textContent = 'Hai esaurito la cantina!';
+      if (tipsyText) {
+        tipsyText.innerHTML =
+          `<strong>${count} bottiglie su ${MAX_BOTTLES}</strong> stappate, Lucia! Hai finito tutto lo spumante della casa… adesso non resta davvero che passare all’acqua! 😂💧🥂`;
+      }
+    }
+
+    if (tipsyChoicePrompt) tipsyChoicePrompt.style.display = isCellarEmpty ? 'none' : '';
+    if (choiceDivider) choiceDivider.style.display = isCellarEmpty ? 'none' : '';
+    if (tipsyMoreBtn) tipsyMoreBtn.style.display = isCellarEmpty ? 'none' : '';
+    if (tipsyWaterLabel) {
+      tipsyWaterLabel.textContent = isCellarEmpty
+        ? 'Ok, cantina finita… passo all’acqua!'
+        : 'Promesso, passo all’acqua';
     }
 
     tipsyModal.classList.add('is-open');
@@ -631,6 +658,7 @@
   }
 
   function activateWaterMode() {
+    const cellarEmpty = cheersCount >= MAX_BOTTLES;
     waterMode = true;
     clearInterval(fizzInterval);
 
@@ -639,18 +667,32 @@
 
     bottleTrigger.disabled = true;
     bottleTrigger.setAttribute('aria-disabled', 'true');
-    bottleTrigger.setAttribute('aria-label', 'Spumante chiuso: modalità acqua attivata');
+    bottleTrigger.setAttribute(
+      'aria-label',
+      cellarEmpty ? 'Cantina esaurita: bottiglie finite' : 'Spumante chiuso: modalità acqua attivata'
+    );
 
     stappaBtn.disabled = true;
     stappaBtn.classList.add('is-water-locked');
-    stappaLabel.textContent = '💧 Modalità acqua attivata';
+    stappaLabel.textContent = cellarEmpty
+      ? '🍾 Cantina esaurita — ora solo acqua 💧'
+      : '💧 Modalità acqua attivata';
 
     if (waterBadge) {
+      waterBadge.textContent = cellarEmpty
+        ? '🍾 Cantina esaurita! Ora solo acqua 💧'
+        : '💧 Pausa acqua — stop bollicine!';
       waterBadge.setAttribute('aria-hidden', 'false');
     }
 
-    cheersCounter.textContent = `Brava Lucia! ${cheersCount} bottiglie bastano e avanzano — ora solo acqua 💧✨`;
-    closeTipsyModal('Scelta saggia! Ora solo acqua 💧💜');
+    cheersCounter.textContent = cellarEmpty
+      ? 'Missione compiuta Lucia: 6 bottiglie su 6, hai esaurito la cantina! Buon 2027! 😂💜'
+      : `Brava Lucia! ${cheersCount} bottiglie bastano e avanzano — ora solo acqua 💧✨`;
+    closeTipsyModal(
+      cellarEmpty
+        ? 'Cantina ufficialmente vuota! Ora solo acqua 💧💜'
+        : 'Scelta saggia! Ora solo acqua 💧💜'
+    );
   }
 
   if (tipsyWaterBtn) {
@@ -763,16 +805,20 @@
         showToast(CHEERS_MESSAGES[msgIndex]);
 
         if (cheersCount === 1) {
-          cheersCounter.innerHTML = '<strong>1/3</strong> — ancora 2 stappature per la sorpresa! ✨';
+          cheersCounter.innerHTML = '<strong>1/2</strong> — ancora 1 stappatura per la sorpresa! ✨';
         } else if (cheersCount === 2) {
-          cheersCounter.innerHTML = '<strong>2/3</strong> — dai, ancora 1 stappatura! 🥂';
-        } else if (cheersCount % 3 === 0) {
-          cheersCounter.textContent = `${cheersCount} bottiglie stappate… ehi Lucia, piano con lo spumante! 😉🥂`;
+          cheersCounter.textContent = '2 bottiglie stappate… ehi Lucia, piano con lo spumante! 😉🥂';
+        } else if (cheersCount === 4) {
+          cheersCounter.textContent = '4 bottiglie stappate… ma quante ne stappi?! 😂🥂';
+        } else if (cheersCount === 5) {
+          cheersCounter.textContent = '5 bottiglie stappate — ultima bottiglia rimasta in cantina! 🍾';
+        } else if (cheersCount >= MAX_BOTTLES) {
+          cheersCounter.textContent = '6 bottiglie stappate — cantina ufficialmente esaurita! 🍾😂';
         } else {
           cheersCounter.textContent = `${cheersCount} bottiglie stappate per il 2027 di Lucia 🥂`;
         }
 
-        const shouldPromptChoice = cheersCount % 3 === 0;
+        const shouldPromptChoice = cheersCount % 2 === 0;
         stappaLabel.textContent = '🥂 Stappa un’altra bottiglia';
         isAnimating = false;
 

@@ -10,7 +10,7 @@ Landing page minimal di auguri per il **2027** dedicata a **Lucia**, sui toni te
 - Bottiglia di spumante rosé illustrata in SVG con bollicine interne e animazione di scuotimento + stappo
 - Tappo animato in volo, getto di bollicine lucide, spuma, coriandoli pastello e scintille su `<canvas>`
 - Registrazioni audio reali di stappo di spumante, bollicine e tintinnio di calici (CC0, BigSoundBank), disattivabili dal pulsante in alto
-- Pop-up scherzoso ogni 3 bottiglie con scelta tra modalità acqua e festa continua
+- Pop-up scherzoso ogni 2 bottiglie (2, 4 e 6, con finale *"cantina esaurita"*) e scelta tra modalità acqua e festa continua
 - Mini conto alla rovescia live verso il 1° gennaio 2027
 
 ## Avvio in locale
