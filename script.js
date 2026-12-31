@@ -646,28 +646,55 @@
   const cheersCounter = document.getElementById('cheers-counter');
   const toastEl = document.getElementById('toast');
   const tipsyModal = document.getElementById('tipsy-modal');
+  const tipsyTitle = document.getElementById('tipsy-title');
+  const tipsyText = document.getElementById('tipsy-text');
   const tipsyWaterBtn = document.getElementById('tipsy-water-btn');
   const tipsyMoreBtn = document.getElementById('tipsy-more-btn');
   const waterBadge = document.getElementById('water-badge');
+  const popDots = document.querySelectorAll('.pop-dot');
 
   let cheersCount = 0;
   let isAnimating = false;
   let fizzInterval = null;
   let toastTimeout = null;
-  let tipsyShown = false;
   let waterMode = false;
 
   const CHEERS_MESSAGES = [
-    'POP! 🍾 Cin cin Lucia, buon 2027 pazzerello! ✨',
-    'Bollicine rosa e lilla tutte per te! 🥂',
+    'POP! 🍾 Cin cin Lucia! Ancora 2 stappature per la sorpresa ✨',
+    'Bollicine rosa e lilla! Dai, ne manca solo 1! 🥂',
     'Tre bottiglie! Piano con lo spumante, Lucia! 😅🍾',
     'Quarta bottiglia?! Qui scatta il controllo bollicine! 😂🥂',
     'Cinque bottiglie! Il 2027 parte decisamente forte! 🌸💜',
-    'Ok Lucia, chiamiamo un taxi per il 2027! 🚕✨'
+    'Sei bottiglie!! Lucia, ferma tutto! 😂🍾'
   ];
 
-  function openTipsyModal() {
+  function updatePopDots(count) {
+    // Fill dots 1..3 for the initial 3-pop goal, and cycle subtly every 3 pops afterwards
+    const filled = count === 0 ? 0 : ((count - 1) % 3) + 1;
+    popDots.forEach((dot, idx) => {
+      dot.classList.toggle('is-filled', idx < filled);
+    });
+  }
+
+  function openTipsyModal(count) {
     if (!tipsyModal) return;
+
+    if (tipsyTitle && tipsyText) {
+      if (count === 3) {
+        tipsyTitle.textContent = 'Ehi Lucia, piano con lo spumante!';
+        tipsyText.innerHTML =
+          'Siamo già a <strong>3 bottiglie</strong> stappate! Va bene un anno pazzerello, ma non bere troppo… altrimenti il 1° gennaio ti svegli direttamente nel <strong>2028</strong>! 😂';
+      } else if (count === 6) {
+        tipsyTitle.textContent = 'Ancora?! Siamo già a 6 bottiglie!';
+        tipsyText.innerHTML =
+          'Lucia, <strong>6 bottiglie</strong> stappate! Qui non è più un brindisi, è un’intera cantina… sicura di non voler passare all’acqua? 😂💧';
+      } else {
+        tipsyTitle.textContent = `Aiuto! ${count} bottiglie stappate!`;
+        tipsyText.innerHTML =
+          `Siamo a quota <strong>${count} bottiglie</strong>! Di questo passo entri direttamente nel <strong>2029</strong>… un bicchierino d’acqua ora ci sta proprio! 😅🥂`;
+      }
+    }
+
     tipsyModal.classList.add('is-open');
     tipsyModal.setAttribute('aria-hidden', 'false');
     if (tipsyWaterBtn) tipsyWaterBtn.focus();
@@ -699,8 +726,8 @@
       waterBadge.setAttribute('aria-hidden', 'false');
     }
 
-    cheersCounter.textContent = 'Brava Lucia! 3 bottiglie bastano e avanzano — ora solo acqua 💧✨';
-    closeTipsyModal('Scelta saggia! Spumante chiuso, ora solo acqua 💧💜');
+    cheersCounter.textContent = `Brava Lucia! ${cheersCount} bottiglie bastano e avanzano — ora solo acqua 💧✨`;
+    closeTipsyModal('Scelta saggia! Ora solo acqua 💧💜');
   }
 
   if (tipsyWaterBtn) {
@@ -808,26 +835,29 @@
         }
 
         cheersCount += 1;
+        updatePopDots(cheersCount);
         const msgIndex = Math.min(cheersCount - 1, CHEERS_MESSAGES.length - 1);
         showToast(CHEERS_MESSAGES[msgIndex]);
 
         if (cheersCount === 1) {
-          cheersCounter.textContent = '1 bottiglia stappata per il 2027 di Lucia 🥂';
-        } else if (cheersCount >= 3) {
+          cheersCounter.innerHTML = '<strong>1/3</strong> — ancora 2 stappature per la sorpresa! ✨';
+        } else if (cheersCount === 2) {
+          cheersCounter.innerHTML = '<strong>2/3</strong> — dai, ancora 1 stappatura! 🥂';
+        } else if (cheersCount % 3 === 0) {
           cheersCounter.textContent = `${cheersCount} bottiglie stappate… ehi Lucia, piano con lo spumante! 😉🥂`;
         } else {
           cheersCounter.textContent = `${cheersCount} bottiglie stappate per il 2027 di Lucia 🥂`;
         }
 
-        const willPromptChoice = cheersCount === 3 && !tipsyShown;
+        const shouldPromptChoice = cheersCount % 3 === 0;
         stappaLabel.textContent = '🥂 Stappa un’altra bottiglia';
         isAnimating = false;
 
-        if (willPromptChoice) {
-          tipsyShown = true;
+        if (shouldPromptChoice) {
           stappaBtn.disabled = true;
           bottleTrigger.disabled = true;
-          setTimeout(openTipsyModal, 720);
+          const currentCount = cheersCount;
+          setTimeout(() => openTipsyModal(currentCount), 720);
         } else {
           stappaBtn.disabled = false;
         }

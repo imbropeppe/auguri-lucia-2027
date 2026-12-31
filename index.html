@@ -33,28 +33,22 @@
       <span class="tipsy-tag">🥂 Avviso Bollicine</span>
       <div class="tipsy-emoji" aria-hidden="true">🍾😅</div>
       <h2 id="tipsy-title" class="tipsy-title">Ehi Lucia, piano con lo spumante!</h2>
-      <p class="tipsy-text">
+      <p id="tipsy-text" class="tipsy-text">
         Siamo già a <strong>3 bottiglie</strong> stappate! Va bene un anno pazzerello,
         ma non bere troppo… altrimenti il 1° gennaio ti svegli direttamente nel <strong>2028</strong>! 😂
       </p>
-      <p class="tipsy-choice-prompt">Scegli come proseguire:</p>
+      <p class="tipsy-choice-prompt">Cosa scegli?</p>
       <div class="tipsy-actions">
         <button id="tipsy-water-btn" class="choice-btn choice-water" type="button">
           <span class="choice-icon" aria-hidden="true">💧</span>
-          <span class="choice-copy">
-            <span class="choice-main">Promesso, passo all’acqua</span>
-            <span class="choice-sub">Chiude qui lo spumante (stop bottiglie)</span>
-          </span>
+          <span class="choice-main">Promesso, passo all’acqua</span>
         </button>
 
         <div class="choice-divider" aria-hidden="true"><span>oppure</span></div>
 
         <button id="tipsy-more-btn" class="choice-btn choice-continue" type="button">
           <span class="choice-icon" aria-hidden="true">🍾</span>
-          <span class="choice-copy">
-            <span class="choice-main">Ma è Capodanno, continuo!</span>
-            <span class="choice-sub">Sblocca ancora altre bottiglie 😜</span>
-          </span>
+          <span class="choice-main">Ma è Capodanno, continuo! 😜</span>
         </button>
       </div>
     </div>
@@ -287,9 +281,17 @@
           <span class="btn-glow" aria-hidden="true"></span>
           <span class="btn-label" id="stappa-label">🍾 Stappa il 2027</span>
         </button>
-        <p class="cheers-counter" id="cheers-counter" aria-live="polite">
-          Tocca la bottiglia o il bottone per stappare ✨
-        </p>
+
+        <div class="pop-progress" id="pop-progress" aria-label="Progresso verso 3 stappature">
+          <div class="pop-dots" aria-hidden="true">
+            <span class="pop-dot" data-step="1"></span>
+            <span class="pop-dot" data-step="2"></span>
+            <span class="pop-dot" data-step="3"></span>
+          </div>
+          <p class="cheers-counter" id="cheers-counter" aria-live="polite">
+            Stappa almeno <strong>3 bottiglie</strong> per una sorpresa ✨ (0/3)
+          </p>
+        </div>
       </div>
     </section>
   </main>
